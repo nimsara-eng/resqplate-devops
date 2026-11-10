@@ -5,7 +5,14 @@ const cors = require("cors"); //helps frontend communicate with backend without 
 
 const dotenv = require("dotenv");
 
+const authRoutes = require("./routes/authRoutes");
+
 dotenv.config(); //load environment variables from .env file
+
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is not set. Add it to the backend env file (see .env.container.example).");
+  process.exit(1);
+}
 
 connectDB(); //connect to the database
 
@@ -18,6 +25,27 @@ app.get("/", (req, res) => {
   res.json({
     message: "ResQPlate API is running"
   });
+});
+
+app.use("/api/auth", authRoutes);
+
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: "API route not found" });
+});
+
+// Error handler: Express 5 forwards errors from async route handlers here
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.name === "ValidationError" || err.name === "CastError") {
+    return res.status(400).json({ message: "Some fields are missing or invalid" });
+  }
+
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Request body is not valid JSON" });
+  }
+
+  console.error(err);
+  res.status(500).json({ message: "Something went wrong on the server" });
 });
 
 const PORT = process.env.PORT || 5000;

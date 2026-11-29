@@ -1,24 +1,12 @@
-const express = require("express"); //use to create server and API endpoints
 const mongoose = require("mongoose"); //used to close the database connection on shutdown
 const connectDB = require("./config/db"); //use to connect to the database
-const cors = require("cors"); //helps frontend communicate with backend without any issues
+const app = require("./app"); //the Express app (routes and middleware)
 
 const dotenv = require("dotenv");
 
 dotenv.config(); //load environment variables from .env file
 
 connectDB(); //connect to the database
-
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-
-app.get("/", (req, res) => {
-  res.json({
-    message: "ResQPlate API is running"
-  });
-});
 
 const PORT = process.env.PORT || 5000;
 

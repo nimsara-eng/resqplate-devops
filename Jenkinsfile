@@ -86,5 +86,20 @@ pipeline {
                 '''
             }
         }
+	stage('Deploy to Azure') {
+            when {
+                expression { params.DEPLOY_FRONTEND }
+            }
+
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'KEY', usernameVariable: 'U')]) {
+                    sh '''
+                        SSH="ssh -i $KEY -o StrictHostKeyChecking=no $U@52.141.46.65"
+                        docker save resqplate-frontend:jenkins | gzip | $SSH 'gunzip | docker load'
+                        $SSH 'docker rm -f resqplate-frontend 2>/dev/null; docker run -d --name resqplate-frontend --restart unless-stopped -p 80:80 resqplate-frontend:jenkins'
+                    '''
+                }
+            }
+        }
     }
 }

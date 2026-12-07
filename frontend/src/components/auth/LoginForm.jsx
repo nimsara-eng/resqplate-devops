@@ -7,6 +7,7 @@ export default function LoginForm({ onSubmit }) {
   });
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -17,7 +18,7 @@ export default function LoginForm({ onSubmit }) {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!formData.email.trim() || !formData.password) {
@@ -26,8 +27,14 @@ export default function LoginForm({ onSubmit }) {
     }
 
     setError("");
+    setSubmitting(true);
 
-    onSubmit(formData);
+    try {
+      await onSubmit(formData);
+    } catch (submitError) {
+      setError(submitError.message);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -62,10 +69,10 @@ export default function LoginForm({ onSubmit }) {
         />
       </div>
 
-      {error && <p className="auth-error">{error}</p>}
+      {error && <p className="auth-error" role="alert">{error}</p>}
 
-      <button type="submit" className="auth-submit">
-        Log In
+      <button type="submit" className="auth-submit" disabled={submitting}>
+        {submitting ? "Logging in..." : "Log In"}
       </button>
     </form>
   );

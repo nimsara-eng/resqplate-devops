@@ -10,6 +10,7 @@ export default function SignupForm({ onSubmit }) {
   });
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -20,7 +21,7 @@ export default function SignupForm({ onSubmit }) {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (
@@ -43,6 +44,7 @@ export default function SignupForm({ onSubmit }) {
     }
 
     setError("");
+    setSubmitting(true);
 
     const signupData = {
       name: formData.name,
@@ -51,7 +53,12 @@ export default function SignupForm({ onSubmit }) {
       role: formData.role
     };
 
-    onSubmit(signupData);
+    try {
+      await onSubmit(signupData);
+    } catch (submitError) {
+      setError(submitError.message);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -145,10 +152,10 @@ export default function SignupForm({ onSubmit }) {
         />
       </div>
 
-      {error && <p className="auth-error">{error}</p>}
+      {error && <p className="auth-error" role="alert">{error}</p>}
 
-      <button type="submit" className="auth-submit">
-        Create Account
+      <button type="submit" className="auth-submit" disabled={submitting}>
+        {submitting ? "Creating account..." : "Create Account"}
       </button>
     </form>
   );

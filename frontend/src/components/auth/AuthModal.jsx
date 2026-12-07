@@ -8,7 +8,8 @@ export default function AuthModal({
   isOpen,
   onClose,
   onLogin,
-  onSignup
+  onSignup,
+  notice = ""
 }) {
   const [mode, setMode] = useState("login");
 
@@ -24,6 +25,8 @@ export default function AuthModal({
   return (
     <Modal isOpen={isOpen} title={title} onClose={onClose}>
       <div className="auth-container">
+        {notice && <p className="auth-notice">{notice}</p>}
+
         <p className="auth-description">
           {mode === "login"
             ? "Log in to manage food donations and reservations."

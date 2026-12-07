@@ -54,6 +54,24 @@ pipeline {
             }
         }
 
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
+                    sh '''
+                        echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+
+                        docker tag resqplate-frontend:jenkins $DH_USER/resqplate-frontend:latest
+                        docker tag resqplate-backend:jenkins $DH_USER/resqplate-backend:latest
+
+                        docker push $DH_USER/resqplate-frontend:latest
+                        docker push $DH_USER/resqplate-backend:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
         stage('Deploy Frontend') {
             when {
                 expression { params.DEPLOY_FRONTEND }

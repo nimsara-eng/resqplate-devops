@@ -6,6 +6,7 @@ const cors = require("cors"); //helps frontend communicate with backend without 
 const dotenv = require("dotenv");
 
 const authRoutes = require("./routes/authRoutes");
+const donationRoutes = require("./routes/donationRoutes");
 
 dotenv.config(); //load environment variables from .env file
 
@@ -28,6 +29,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/donations", donationRoutes);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ message: "API route not found" });

@@ -38,6 +38,14 @@ On the first start, MongoDB creates the app user automatically (`mongo-init/01-c
 | Frontend | http://localhost:8080  |
 | Backend  | http://localhost:5000  |
 
+The frontend calls the backend through `/api` (Nginx forwards it to the backend container).
+
+To add demo food listings to an empty database:
+
+```powershell
+docker compose exec backend node src/seed.js
+```
+
 ### Useful commands
 
 | Command                       | What it does                                        |

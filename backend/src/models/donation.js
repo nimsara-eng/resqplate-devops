@@ -1,4 +1,6 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
+
+const CATEGORIES = ["Prepared Meals", "Bakery", "Produce & Platters"];
 
 const donationSchema = new mongoose.Schema(
   {
@@ -19,6 +21,13 @@ const donationSchema = new mongoose.Schema(
       trim: true
     },
 
+    category: {
+      type: String,
+      enum: CATEGORIES,
+      default: "Prepared Meals"
+    },
+
+    // Estimated number of portions / servings
     quantity: {
       type: Number,
       required: true,
@@ -29,6 +38,26 @@ const donationSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true
+    },
+
+    neighborhood: {
+      type: String,
+      trim: true
+    },
+
+    pickupInstructions: {
+      type: String,
+      trim: true
+    },
+
+    storageCondition: {
+      type: String,
+      trim: true
+    },
+
+    allergens: {
+      type: [String],
+      default: []
     },
 
     pickupDeadline: {
@@ -45,6 +74,7 @@ const donationSchema = new mongoose.Schema(
   {
     timestamps: true
   }
-
 );
+
 module.exports = mongoose.model("Donation", donationSchema);
+module.exports.CATEGORIES = CATEGORIES;

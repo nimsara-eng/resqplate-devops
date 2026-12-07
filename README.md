@@ -22,6 +22,7 @@ copy backend\.env.container.example backend\.env.container
 Open both files and set your own passwords:
 
 - `MONGO_APP_PASSWORD` in `.env.mongo` must match the password inside `MONGO_URI` in `.env.container`.
+- Set `JWT_SECRET` in `.env.container` to a long random value (used to sign login tokens). The backend does not start without it.
 - These files contain secrets and are ignored by Git. Never commit them.
 
 ### 3. Start the application
@@ -36,6 +37,14 @@ On the first start, MongoDB creates the app user automatically (`mongo-init/01-c
 | -------- | ---------------------- |
 | Frontend | http://localhost:8080  |
 | Backend  | http://localhost:5000  |
+
+The frontend calls the backend through `/api` (Nginx forwards it to the backend container).
+
+To add demo food listings to an empty database:
+
+```powershell
+docker compose exec backend node src/seed.js
+```
 
 ### Useful commands
 

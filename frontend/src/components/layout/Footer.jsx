@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
+
 export default function Footer({ onOfferFood, onOpenAuth }) {
   return (
-    <footer className="resq-footer" role="contentinfo">
+    <footer className="resq-footer">
       <div className="resq-container">
         <div className="resq-footer-grid">
           <div className="resq-footer-brand">
@@ -13,38 +15,28 @@ export default function Footer({ onOfferFood, onOpenAuth }) {
           <div className="resq-footer-col">
             <h4 className="resq-footer-heading">Platform</h4>
             <ul className="resq-footer-links">
-              <li><a href="#find-food" className="resq-footer-link">Browse Surplus Food</a></li>
-              <li><a href="#how-it-works" className="resq-footer-link">How Pickup Works</a></li>
-              <li><a href="#safety-standards" className="resq-footer-link">Safety Principles</a></li>
-              <li><a href="#community-impact" className="resq-footer-link">Pilot Impact Data</a></li>
+              <li><Link to="/food" className="resq-footer-link">Browse Surplus Food</Link></li>
+              <li><Link to="/#how-it-works" className="resq-footer-link">How Pickup Works</Link></li>
+              <li><Link to="/#safety-standards" className="resq-footer-link">Safety Principles</Link></li>
+              <li><Link to="/#community-impact" className="resq-footer-link">Pilot Impact Data</Link></li>
             </ul>
           </div>
 
           <div className="resq-footer-col">
             <h4 className="resq-footer-heading">For Providers</h4>
             <ul className="resq-footer-links">
-              <li><span className="resq-footer-link" onClick={onOfferFood}>List Food Item</span></li>
-              <li><span className="resq-footer-link" onClick={onOpenAuth}>Kitchen Registration</span></li>
-              <li><span className="resq-footer-link" onClick={onOpenAuth}>Good Samaritan Legal Guide</span></li>
-              <li><span className="resq-footer-link" onClick={onOpenAuth}>Container Protocols</span></li>
+              <li><button type="button" className="resq-footer-link" onClick={onOfferFood}>List Food Item</button></li>
+              <li><button type="button" className="resq-footer-link" onClick={onOpenAuth}>Kitchen Registration</button></li>
+              <li><Link to="/#safety-standards" className="resq-footer-link">Food Safety Guide</Link></li>
+              <li><Link to="/#safety-standards" className="resq-footer-link">Container Protocols</Link></li>
             </ul>
           </div>
 
           <div className="resq-footer-col">
             <h4 className="resq-footer-heading">Project Info</h4>
-            <p style={{ fontSize: '0.8125rem', lineHeight: '1.6', color: 'rgba(255,255,255,0.6)' }}>
-              Academic capstone project prototype. Built with plain React & Vite for clarity and extensibility.
+            <p className="resq-footer-project-text">
+              Academic capstone project. Built with React, Vite, Node.js, Express and MongoDB, running in Docker.
             </p>
-            <div style={{ marginTop: '10px' }}>
-              <button
-                type="button"
-                className="resq-btn-ghost"
-                style={{ color: '#F6C88B', padding: '0', fontSize: '0.8125rem' }}
-                onClick={onOpenAuth}
-              >
-                View System Architecture Status →
-              </button>
-            </div>
           </div>
         </div>
 

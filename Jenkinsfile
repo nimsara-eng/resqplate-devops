@@ -1,4 +1,3 @@
-
 pipeline {
     agent { label 'rootless-docker' }
 
@@ -104,17 +103,26 @@ pipeline {
                 '''
             }
         }
-	stage('Deploy to Azure') {
+
+        stage('Deploy to Azure') {
             when {
                 expression { params.DEPLOY_FRONTEND }
             }
 
             steps {
-                withCredentials([sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'KEY', usernameVariable: 'U')]) {
+                withCredentials([
+                    sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'KEY', usernameVariable: 'U'),
+                    string(credentialsId: 'mongo-password', variable: 'MONGO_PASSWORD')
+                ]) {
                     sh '''
-                        SSH="ssh -i $KEY -o StrictHostKeyChecking=no $U@52.141.46.65"
-                        docker save resqplate-frontend:jenkins | gzip | $SSH 'gunzip | docker load'
-                        $SSH 'docker rm -f resqplate-frontend 2>/dev/null; docker run -d --name resqplate-frontend --restart unless-stopped -p 80:80 resqplate-frontend:jenkins'
+                        VM=52.141.46.65
+                        OPTS="-i $KEY -o StrictHostKeyChecking=no"
+
+                        ssh $OPTS $U@$VM 'mkdir -p ~/resqplate'
+                        scp $OPTS deploy/compose.yaml $U@$VM:~/resqplate/compose.yaml
+                        echo "MONGO_PASSWORD=$MONGO_PASSWORD" | ssh $OPTS $U@$VM 'cat > ~/resqplate/.env && chmod 600 ~/resqplate/.env'
+
+                        ssh $OPTS $U@$VM 'docker rm -f resqplate-frontend 2>/dev/null; cd ~/resqplate && docker compose pull && docker compose up -d && docker compose ps'
                     '''
                 }
             }

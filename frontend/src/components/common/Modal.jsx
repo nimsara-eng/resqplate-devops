@@ -1,79 +1,27 @@
-import { useEffect } from "react";
+// Shared modal shell: dark backdrop + centered dialog. Click outside or press Esc to close.
+import React, { useEffect } from 'react';
 
-function Modal({
-  isOpen,
-  onClose,
-  title,
-  children,
-  className = "",
-}) {
+export default function Modal({ onClose, labelledBy, wide = false, style, children }) {
   useEffect(() => {
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        onClose?.();
-      }
-    }
-
-    if (isOpen) {
-      document.addEventListener(
-        "keydown",
-        handleKeyDown
-      );
-    }
-
-    return () => {
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
     };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  function handleOverlayClick(event) {
-    if (event.target === event.currentTarget) {
-      onClose?.();
-    }
-  }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
-    <div
-      className="modal-overlay"
-      onClick={handleOverlayClick}
-      role="presentation"
-    >
+    <div className="modal-backdrop" onClick={onClose} role="presentation">
       <div
-        className={`modal ${className}`}
+        className={`modal-dialog ${wide ? 'wide' : ''}`}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
+        aria-labelledby={labelledBy}
+        style={style}
       >
-        <div className="modal-header">
-          {title && (
-            <h2 id="modal-title">
-              {title}
-            </h2>
-          )}
-
-          <button
-            type="button"
-            className="modal-close"
-            onClick={onClose}
-            aria-label="Close modal"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="modal-content">
-          {children}
-        </div>
+        {children}
       </div>
     </div>
   );
 }
-
-export default Modal;

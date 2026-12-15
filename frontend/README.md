@@ -1,176 +1,80 @@
-# ResQPlate Frontend
+# ResQPlate Frontend (React 19 + Vite)
 
-The ResQPlate frontend is built with React and Vite.
-It can run locally for development or as a Docker container
-served by Nginx.
+Clean, startup-grade surplus food rescue and distribution frontend designed for **Greater Colombo, Sri Lanka**.
 
-## Requirements
+## Tech & Design Highlights
+- **Stack**: React 19 + Vite 6 + Lucide Icons, zero heavy UI framework bloat, served by Nginx 1.27 in Docker.
+- **Typography & Palette**: `Plus Jakarta Sans` headings, `Inter` tabular UI metrics, `JetBrains Mono` verification codes & zone tags, paired with a botanical forest (`#0B3B24`) and rescue emerald (`#16A34A`) palette.
+- **Zero Stock Photos**: Custom vector food-category illustrations, dispatch route artwork, deterministic SVG QR pickup passes (`RQP-XXXX`), and an interactive **Greater Colombo Rescue Radar Map**.
+- **All 3 User Roles**:
+  - **Receivers (NGOs & Individuals)**: Browse & filter by Colombo postal zone, distance (`2–10 km`), category, and closing-soon urgency; reserve portions and collect with a QR pass.
+  - **Food Donors (Hotels, Restaurants, Bakeries, Supermarkets)**: Post surplus food in seconds, manage active portions, and verify `RQP-XXXX` handover codes at the counter.
+  - **Platform Admins**: Verify Sri Lankan NGO / BRN partner registrations, inspect Colombo zone supply-vs-demand balance, and monitor cluster health.
 
-For Docker:
-- Docker Desktop installed and running
-- Linux containers enabled
-- Git
-
-For local development:
-- Node.js 24
-- npm
-
-## Run Locally for Development
-
-From the repository root:
+## Local Development
 
 ```bash
-cd frontend
-npm ci
+cd D:\ResQPlate\frontend
 npm run dev
 ```
 
-Open the local URL shown in the terminal.
-
-## Build Locally
-
-From the frontend directory:
+## Lint & Production Build (Jenkins CI Ready)
 
 ```bash
+npm run lint
 npm run build
 ```
 
-The production files are generated in `dist`.
+## Folder Structure (where to find things)
 
-To preview the build locally:
-
-```bash
-npm run preview
+```
+src/
+├── main.jsx                 # React entry point
+├── App.jsx                  # Picks the active page, opens popups (no business logic)
+├── pages/                   # One file per tab
+│   ├── ExplorePage.jsx      #   Browse Surplus (home)
+│   ├── MyPickupsPage.jsx    #   My Pickups
+│   ├── DonorDashboardPage.jsx
+│   └── AdminConsolePage.jsx
+├── components/
+│   ├── common/              # Reusable building blocks: Modal, Toast, PageHeader, KpiCard,
+│   │                        #   ChoiceCard, ChipGroup, FormField, EmptyState, ProgressBar,
+│   │                        #   IconText, InfoTile, Alert
+│   ├── layout/              # StatusRibbon, Navbar, MobileBottomNav, Footer
+│   ├── home/                # HeroSection, HeroFoodCarousel, FoodShowcaseSection, HowItWorksStrip
+│   ├── listings/            # LiveMarketplace, ListingFilters, ListingGrid, ListingCard,
+│   │                        #   MenuPreview, PortionMeter, FoodDetailModal, ColomboRadarMap,
+│   │                        #   AnimatedFoodMedia
+│   ├── reservations/        # ReserveModal (ReserveForm -> PickupPassConfirmation),
+│   │                        #   PortionStepper, PickupPassCard, CompletedPickupRow
+│   ├── auth/                # AuthModal, AuthModeToggle, PreviewRoleButtons
+│   ├── donor/               # DonorStats, PostListingForm, PickupVerificationCard, InventoryList
+│   ├── admin/               # VerificationQueue, ZoneSupplyChart, StackStatusCard
+│   └── illustrations/       # SVG logo, QR code and food art
+├── hooks/
+│   ├── useResqplateData.js  # Listings, reservations, user + all actions (reserve, post, login...)
+│   ├── useListingFilters.js # Marketplace search / filter / sort
+│   ├── useToast.js          # Toast messages
+│   └── useNow.js            # Clock for "12m left" countdowns
+├── services/
+│   ├── apiClient.js         # fetch wrapper, JWT token, ApiError
+│   ├── resqplateApi.js      # Every backend call (auth, donations)
+│   └── mappers.js           # Backend Donation/User <-> UI listing/user
+├── constants/               # Nav tabs, preview profiles
+├── data/colomboData.js      # Zones, categories, demo data
+├── utils/                   # time + menu item helpers
+└── styles/index.css         # All styles
 ```
 
-## Run with Docker
+Quick guide: a button does nothing? Look at `hooks/useResqplateData.js`. Wrong data from the server? `services/`. Change how something looks? Find it under `components/<feature>/`.
 
-Run all Docker commands below from the repository root.
+## Express 5 Backend Integration
+`src/services/resqplateApi.js` talks to the real backend through `VITE_API_URL` (default `/api`, proxied to `http://backend:5000/api/` by `nginx.conf` and to `http://localhost:5000` by `vite.config.js`):
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` (JWT saved in localStorage)
+- `GET /api/donations` (live listings)
+- `POST /api/donations` (Food Donor = backend `provider` role only)
+- `POST /api/donations/:id/reserve` (Food Receiver only, reserves the whole donation, returns a `RESQ-XXXXXX` pickup code)
 
-### 1. Build the Image
+Backend donations are mapped to the UI listing shape in `src/services/mappers.js`. Pickup passes are kept in the browser because the backend has no "my reservations" endpoint yet. Closing a listing and verifying a pickup code are UI-only for now.
 
-```bash
-docker build -t resqplate-frontend:local ./frontend
-```
-
-The Docker build uses two stages:
-1. Node.js installs dependencies and builds the frontend.
-2. Nginx serves the generated production files.
-
-### 2. Create and Start the Container
-
-Run this command once to create the container:
-
-```bash
-docker run -d --name resqplate-frontend -p 127.0.0.1:8080:80 resqplate-frontend:local
-```
-
-Open:
-
-http://localhost:8080
-
-### 3. Check Container Status
-
-```bash
-docker ps -a --filter name=resqplate-frontend
-```
-
-### 4. View Logs
-
-```bash
-docker logs --tail 50 resqplate-frontend
-```
-
-### 5. Stop the Container
-
-```bash
-docker stop resqplate-frontend
-```
-
-### 6. Start the Existing Container
-
-```bash
-docker start resqplate-frontend
-```
-
-### 7. Rebuild After Code Changes
-
-Build the updated image, then replace the existing container:
-
-```bash
-docker build -t resqplate-frontend:local ./frontend
-docker stop resqplate-frontend
-docker rm resqplate-frontend
-docker run -d --name resqplate-frontend -p 127.0.0.1:8080:80 resqplate-frontend:local
-```
-
-## Docker Configuration Files
-
-| File | Purpose |
-| --- | --- |
-| `Dockerfile` | Builds the frontend and serves it using Nginx |
-| `.dockerignore` | Excludes local dependencies, builds, environment files and archives from the build context |
-| `nginx.conf` | Configures static file serving and the SPA fallback |
-
-The Nginx configuration falls back to `index.html` for application
-paths that do not match an existing file.
-
-## Continuous Integration
-
-Workflow file:
-
-`.github/workflows/frontend-ci.yml`
-
-The Frontend Docker CI workflow runs on:
-- Pushes to any branch that change frontend files or the workflow.
-- Pull requests targeting `main` that change those files.
-- Manual runs through GitHub Actions once the workflow is on the default branch.
-
-The workflow checks out the repository and runs:
-
-```bash
-docker build -t resqplate-frontend:ci ./frontend
-```
-
-A successful run confirms that the Docker image builds.
-It does not publish the image or deploy the website.
-
-View results in the repository's **Actions** tab.
-
-## Backend Integration
-
-This container serves the frontend only.
-Backend and database services must be configured separately
-for features that require API access.
-
-## Troubleshooting
-
-### Container Name Already Exists
-
-Start the existing container:
-
-```bash
-docker start resqplate-frontend
-```
-
-If you need to replace it with an updated image, follow the
-rebuild instructions above.
-
-### Port 8080 Is Already in Use
-
-Use another available host port:
-
-```bash
-docker run -d --name resqplate-frontend-alt -p 127.0.0.1:8081:80 resqplate-frontend:local
-```
-
-Then open http://localhost:8081.
-
-### Docker Cannot Connect to the Engine
-
-Open Docker Desktop and wait until the engine is running.
-Check its status with:
-
-```bash
-docker info
-```
+If the backend cannot be reached, the app shows the Colombo demo data instead (ribbon shows `DEMO MODE · API OFFLINE`). The "Preview as" buttons only switch the view; real actions need a signed-in account.

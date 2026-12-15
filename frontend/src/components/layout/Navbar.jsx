@@ -1,88 +1,81 @@
-import { useState } from "react";
-import {
-  FaBars,
-  FaTimes,
-  FaUserCircle,
-} from "react-icons/fa";
+// Sticky top header: logo, main tabs, account buttons, "Post Food"
+import React from 'react';
+import { LogIn, LogOut, PlusCircle, UserCheck } from 'lucide-react';
+import { BrandMark } from '../illustrations/Illustrations';
+import { NAV_TABS } from '../../constants/navigation';
 
-import Button from "../common/Button";
-import "./Navbar.css";
-
-function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  function toggleMenu() {
-    setMenuOpen(!menuOpen);
-  }
-
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
+export default function Navbar({
+  activeTab,
+  onNavigate,
+  counts,
+  currentUser,
+  onOpenAuth,
+  onLogout,
+  onQuickPost,
+}) {
   return (
     <header className="navbar">
-      <div className="navbar-container">
-
-        {/* Brand / Logo Area */}
-        <a href="/" className="navbar-brand" onClick={closeMenu}>
-          <span className="brand-name">ResQPlate</span>
-        </a>
-
-        {/* Navigation Links */}
-        <nav
-          className={`navbar-menu ${menuOpen ? "active" : ""}`}
-          aria-label="Main navigation"
+      <div className="container navbar-inner">
+        <button
+          type="button"
+          className="brand-logo"
+          onClick={() => onNavigate('explore')}
+          aria-label="ResQPlate Home"
         >
-          <a href="/" onClick={closeMenu}>
-            Home
-          </a>
+          <BrandMark size={34} />
+          <span>ResQPlate</span>
+          <span className="brand-badge">COLOMBO</span>
+        </button>
 
-          <a href="/food" onClick={closeMenu}>
-            Find Food
-          </a>
-
-          <a href="/how-it-works" onClick={closeMenu}>
-            How It Works
-          </a>
-
-          <a href="/about" onClick={closeMenu}>
-            About
-          </a>
-
-          <a href="/contact" onClick={closeMenu}>
-            Contact
-          </a>
+        <nav className="nav-links" aria-label="Primary Navigation">
+          {NAV_TABS.map(({ id, label, icon, count }) => {
+            const Icon = icon;
+            const value = count ? counts[count] : 0;
+            // "Browse" always shows its count, "My Pickups" only when there are some
+            const showCount = count === 'listings' || value > 0;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`nav-tab ${activeTab === id ? 'active' : ''}`}
+                onClick={() => onNavigate(id)}
+              >
+                <Icon size={15} />
+                <span>{label}</span>
+                {count && showCount && <span className="nav-count tabular">{value}</span>}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Authentication Actions */}
-        <div className="navbar-actions">
-          <a href="/login" className="login-link">
-            <FaUserCircle />
-            <span>Login</span>
-          </a>
+        <div className="nav-actions">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenAuth}>
+            {currentUser ? (
+              <>
+                <UserCheck size={15} color="#16A34A" />
+                <span>{currentUser.name}</span>
+              </>
+            ) : (
+              <>
+                <LogIn size={15} />
+                <span>Log in / Join</span>
+              </>
+            )}
+          </button>
 
-          <a href="/register" className="register-button">
-            Get Started
-          </a>
+          {currentUser && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onLogout}>
+              <LogOut size={15} />
+              <span>Sign out</span>
+            </button>
+          )}
+
+          <button type="button" className="btn btn-primary btn-sm" onClick={onQuickPost}>
+            <PlusCircle size={15} />
+            <span>Post Food</span>
+          </button>
         </div>
-
-        {/* Mobile Menu Button */}
-        <Button
-          className="menu-toggle"
-          onClick={toggleMenu}
-          aria-label={
-            menuOpen
-              ? "Close navigation menu"
-              : "Open navigation menu"
-          }
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <FaTimes /> : <FaBars />}
-        </Button>
-
       </div>
     </header>
   );
 }
-
-export default Navbar;

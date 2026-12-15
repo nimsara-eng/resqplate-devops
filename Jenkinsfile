@@ -1,4 +1,3 @@
-
 pipeline {
     agent { label 'rootless-docker' }
 
@@ -54,6 +53,24 @@ pipeline {
             }
         }
 
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
+                    sh '''
+                        echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+
+                        docker tag resqplate-frontend:jenkins $DH_USER/resqplate-frontend:latest
+                        docker tag resqplate-backend:jenkins $DH_USER/resqplate-backend:latest
+
+                        docker push $DH_USER/resqplate-frontend:latest
+                        docker push $DH_USER/resqplate-backend:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
         stage('Deploy Frontend') {
             when {
                 expression { params.DEPLOY_FRONTEND }
@@ -84,6 +101,30 @@ pipeline {
                     docker exec resqplate-frontend \
                       wget -q -O /dev/null http://127.0.0.1:80/
                 '''
+            }
+        }
+
+        stage('Deploy to Azure') {
+            when {
+                expression { params.DEPLOY_FRONTEND }
+            }
+
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'KEY', usernameVariable: 'U'),
+                    string(credentialsId: 'mongo-password', variable: 'MONGO_PASSWORD')
+                ]) {
+                    sh '''
+                        VM=52.141.46.65
+                        OPTS="-i $KEY -o StrictHostKeyChecking=no"
+
+                        ssh $OPTS $U@$VM 'mkdir -p ~/resqplate'
+                        scp $OPTS deploy/compose.yaml $U@$VM:~/resqplate/compose.yaml
+                        echo "MONGO_PASSWORD=$MONGO_PASSWORD" | ssh $OPTS $U@$VM 'cat > ~/resqplate/.env && chmod 600 ~/resqplate/.env'
+
+                        ssh $OPTS $U@$VM 'docker rm -f resqplate-frontend 2>/dev/null; cd ~/resqplate && docker compose pull && docker compose up -d && docker compose ps'
+                    '''
+                }
             }
         }
     }

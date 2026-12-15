@@ -1,11 +1,10 @@
 // Bottom tab bar shown on phones (same tabs as the Navbar)
 import React from 'react';
-import { NAV_TABS } from '../../constants/navigation';
 
-export default function MobileBottomNav({ activeTab, onNavigate, counts }) {
+export default function MobileBottomNav({ tabs, activeTab, onNavigate, counts }) {
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
-      {NAV_TABS.map(({ id, mobileLabel, icon, count }) => {
+      {tabs.map(({ id, mobileLabel, icon, count }) => {
         const Icon = icon;
         return (
           <button

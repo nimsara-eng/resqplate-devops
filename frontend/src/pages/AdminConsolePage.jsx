@@ -1,15 +1,35 @@
-// "Admin" tab: partner verification queue, zone supply chart, platform stats
-import React, { useState } from 'react';
+// "Admin" tab (admin accounts only): partner verification queue, zone supply chart, platform stats
+import React, { useEffect, useState } from 'react';
 import { Building2, MapPin, Server, ShieldCheck } from 'lucide-react';
+import Alert from '../components/common/Alert';
 import PageHeader from '../components/common/PageHeader';
 import KpiCard from '../components/common/KpiCard';
 import VerificationQueue from '../components/admin/VerificationQueue';
 import ZoneSupplyChart from '../components/admin/ZoneSupplyChart';
 import StackStatusCard from '../components/admin/StackStatusCard';
 import { ADMIN_VERIFICATIONS } from '../data/colomboData';
+import { resqplateApi } from '../services/resqplateApi';
+
+const sum = (counts = {}) => Object.values(counts).reduce((a, b) => a + b, 0);
 
 export default function AdminConsolePage({ listings, reservations }) {
   const [queue, setQueue] = useState(ADMIN_VERIFICATIONS);
+  const [overview, setOverview] = useState(null);
+  const [error, setError] = useState('');
+
+  // Real platform numbers from the admin-only API
+  useEffect(() => {
+    let mounted = true;
+    resqplateApi
+      .getAdminOverview()
+      .then((data) => mounted && setOverview(data))
+      .catch((err) => mounted && setError(err.message));
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const users = overview?.users || {};
 
   const handleDecision = (id, nextStatus) => {
     setQueue((prev) =>
@@ -26,6 +46,10 @@ export default function AdminConsolePage({ listings, reservations }) {
           subtitle="Verify Sri Lankan NGO & donor credentials, balance neighborhood meal supply, and monitor platform health."
         />
 
+        <Alert tone="error" style={{ marginBottom: 16 }}>
+          {error && `Could not load admin data: ${error}`}
+        </Alert>
+
         <div className="kpi-grid">
           <KpiCard
             label="Pending Verifications"
@@ -34,17 +58,17 @@ export default function AdminConsolePage({ listings, reservations }) {
             note="BRN & NGO Secretariat checks"
           />
           <KpiCard
-            label="Verified Partners"
+            label="Registered Accounts"
             icon={<Building2 size={16} color="#16A34A" />}
-            value="68"
-            note="41 Donors · 27 NGOs"
+            value={overview ? sum(users) : '–'}
+            note={`${users.provider || 0} Donors · ${users.receiver || 0} Receivers · ${users.admin || 0} Admins`}
             noteStyle={{ color: 'var(--emerald-600)', fontWeight: 600 }}
           />
           <KpiCard
             label="Active Surplus Pools"
             icon={<MapPin size={16} color="#16A34A" />}
-            value={listings.length}
-            note={`${reservations.length} reservations tracked`}
+            value={overview ? overview.donations.available || 0 : listings.length}
+            note={`${overview ? sum(overview.reservations) : reservations.length} reservations tracked`}
           />
           <KpiCard
             label="Cluster Health"
@@ -53,7 +77,11 @@ export default function AdminConsolePage({ listings, reservations }) {
             valueStyle={{ fontSize: 22 }}
             note="Azure Korea Central · MongoDB 8"
             noteClassName="mono"
-            noteStyle={{ fontSize: 11, color: 'var(--emerald-600)', marginTop: 6 }}
+            noteStyle={{
+              fontSize: 11,
+              color: 'var(--emerald-600)',
+              marginTop: 6,
+            }}
           />
         </div>
 

@@ -2,7 +2,7 @@
 // UI side effects (toasts, opening the login modal, switching tabs) come in as callbacks.
 import { useEffect, useMemo, useState } from 'react';
 import { resqplateApi, saveReservations } from '../services/resqplateApi';
-import { PREVIEW_PROFILES, ROLE_HOME_TAB } from '../constants/previewProfiles';
+import { ROLE_HOME_TAB } from '../constants/navigation';
 
 export default function useResqplateData({ showToast, openAuth, goToTab }) {
   const [listings, setListings] = useState([]);
@@ -29,8 +29,8 @@ export default function useResqplateData({ showToast, openAuth, goToTab }) {
       setListings(listingsRes.data);
       setDataSource(listingsRes.source);
       setReservations(savedReservations);
-      // Backend offline: show the demo as an NGO receiver
-      setCurrentUser(user || (listingsRes.source === 'demo' ? PREVIEW_PROFILES.receiver : null));
+      // Only a real, backend-checked login sets the user. Otherwise the visitor is a guest.
+      setCurrentUser(user);
     })();
     return () => {
       mounted = false;
@@ -71,7 +71,10 @@ export default function useResqplateData({ showToast, openAuth, goToTab }) {
     setListings((prev) =>
       prev.map((item) =>
         item._id === listingId
-          ? { ...item, portionsLeft: Math.max(0, item.portionsLeft - payload.portions) }
+          ? {
+              ...item,
+              portionsLeft: Math.max(0, item.portionsLeft - payload.portions),
+            }
           : item,
       ),
     );
@@ -126,22 +129,12 @@ export default function useResqplateData({ showToast, openAuth, goToTab }) {
     };
   };
 
-  // Real login/signup (throws so the form can show the error). No password = preview profile.
+  // Real login/signup only (throws so the form can show the error)
   const signIn = async (mode, creds) => {
-    let user;
-    if (!creds.password) {
-      resqplateApi.logout();
-      user = { ...creds, preview: true };
-    } else {
-      user = await resqplateApi.authenticate(mode, creds);
-    }
+    const user = await resqplateApi.authenticate(mode, creds);
     setCurrentUser(user);
     goToTab(ROLE_HOME_TAB[user.role] || 'explore');
-    showToast(
-      user.preview
-        ? `Preview as ${user.name} (${user.role}). Sign in with a real account to post or reserve.`
-        : `Signed in as ${user.name} (${user.role})`,
-    );
+    showToast(`Signed in as ${user.name} (${user.role})`);
   };
 
   const signOut = () => {
@@ -149,14 +142,6 @@ export default function useResqplateData({ showToast, openAuth, goToTab }) {
     setCurrentUser(null);
     goToTab('explore');
     showToast('Signed out');
-  };
-
-  // "Preview as" ribbon buttons: switch the view only, real actions still need an account
-  const previewAs = (role) => {
-    if (dataSource === 'api') resqplateApi.logout();
-    setCurrentUser({ ...PREVIEW_PROFILES[role], preview: true });
-    goToTab(ROLE_HOME_TAB[role]);
-    showToast(`Switched preview to ${role.toUpperCase()} view`);
   };
 
   return {
@@ -173,7 +158,6 @@ export default function useResqplateData({ showToast, openAuth, goToTab }) {
       verifyPickupCode,
       signIn,
       signOut,
-      previewAs,
     },
   };
 }

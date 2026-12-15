@@ -1,4 +1,4 @@
-// Login / signup popup. Real accounts go to the backend; preview buttons only switch the view.
+// Login / signup popup. Every account is checked by the backend (no preview / demo login).
 import React, { useState } from 'react';
 import { ArrowRight, HeartHandshake, Store, X } from 'lucide-react';
 import Modal from '../common/Modal';
@@ -6,9 +6,7 @@ import ChoiceCard from '../common/ChoiceCard';
 import FormField from '../common/FormField';
 import Alert from '../common/Alert';
 import AuthModeToggle from './AuthModeToggle';
-import PreviewRoleButtons from './PreviewRoleButtons';
 import { COLOMBO_ZONES } from '../../data/colomboData';
-import { PREVIEW_PROFILES } from '../../constants/previewProfiles';
 
 export default function AuthModal({ onClose, onAuthenticated }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
@@ -187,11 +185,6 @@ export default function AuthModal({ onClose, onAuthenticated }) {
           <ArrowRight size={16} />
         </button>
       </form>
-
-      <PreviewRoleButtons
-        disabled={loading}
-        onPreview={(previewRole) => submit('login', PREVIEW_PROFILES[previewRole])}
-      />
     </Modal>
   );
 }

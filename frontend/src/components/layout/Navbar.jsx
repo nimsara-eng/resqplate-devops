@@ -2,9 +2,9 @@
 import React from 'react';
 import { LogIn, LogOut, PlusCircle, UserCheck } from 'lucide-react';
 import { BrandMark } from '../illustrations/Illustrations';
-import { NAV_TABS } from '../../constants/navigation';
 
 export default function Navbar({
+  tabs,
   activeTab,
   onNavigate,
   counts,
@@ -28,7 +28,7 @@ export default function Navbar({
         </button>
 
         <nav className="nav-links" aria-label="Primary Navigation">
-          {NAV_TABS.map(({ id, label, icon, count }) => {
+          {tabs.map(({ id, label, icon, count }) => {
             const Icon = icon;
             const value = count ? counts[count] : 0;
             // "Browse" always shows its count, "My Pickups" only when there are some

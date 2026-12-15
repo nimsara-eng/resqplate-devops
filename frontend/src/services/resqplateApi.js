@@ -5,6 +5,7 @@
 //   GET  /api/donations
 //   POST /api/donations              (provider only)
 //   POST /api/donations/:id/reserve  (receiver only)
+//   GET  /api/admin/overview         (admin only)
 // source === 'demo' means the backend is offline, so actions are simulated in the browser.
 import { INITIAL_LISTINGS, INITIAL_RESERVATIONS } from '../data/colomboData';
 import { request, tokenStore } from './apiClient';
@@ -72,7 +73,9 @@ export const resqplateApi = {
         ...payload,
       };
     }
-    const result = await request(`/donations/${listingId}/reserve`, { method: 'POST' });
+    const result = await request(`/donations/${listingId}/reserve`, {
+      method: 'POST',
+    });
     return {
       ...payload,
       _id: result.reservation.id,
@@ -116,6 +119,11 @@ export const resqplateApi = {
     } catch {
       return null;
     }
+  },
+
+  // Admin console numbers. The backend answers 401/403 unless an admin is signed in.
+  getAdminOverview() {
+    return request('/admin/overview');
   },
 
   logout() {

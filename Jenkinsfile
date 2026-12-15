@@ -112,7 +112,9 @@ pipeline {
             steps {
                 withCredentials([
                     sshUserPrivateKey(credentialsId: 'azure-vm-ssh', keyFileVariable: 'KEY', usernameVariable: 'U'),
-                    string(credentialsId: 'mongo-password', variable: 'MONGO_PASSWORD')
+                    string(credentialsId: 'mongo-password', variable: 'MONGO_PASSWORD'),
+                    string(credentialsId: 'jwt-secret', variable: 'JWT_SECRET'),
+                    usernamePassword(credentialsId: 'resqplate-admin', usernameVariable: 'ADMIN_EMAIL', passwordVariable: 'ADMIN_PASSWORD')
                 ]) {
                     sh '''
                         VM=52.141.46.65
@@ -120,7 +122,7 @@ pipeline {
 
                         ssh $OPTS $U@$VM 'mkdir -p ~/resqplate'
                         scp $OPTS deploy/compose.yaml $U@$VM:~/resqplate/compose.yaml
-                        echo "MONGO_PASSWORD=$MONGO_PASSWORD" | ssh $OPTS $U@$VM 'cat > ~/resqplate/.env && chmod 600 ~/resqplate/.env'
+                        printf 'MONGO_PASSWORD=%s\nJWT_SECRET=%s\nADMIN_EMAIL=%s\nADMIN_PASSWORD=%s\n' "$MONGO_PASSWORD" "$JWT_SECRET" "$ADMIN_EMAIL" "$ADMIN_PASSWORD" | ssh $OPTS $U@$VM 'cat > ~/resqplate/.env && chmod 600 ~/resqplate/.env'
 
                         ssh $OPTS $U@$VM 'docker rm -f resqplate-frontend 2>/dev/null; cd ~/resqplate && docker compose pull && docker compose up -d && docker compose ps'
                     '''
